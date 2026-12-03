@@ -8,7 +8,9 @@
 - `data/` — raw dataset location (git-ignored; ~11 GB CSV / ~3.4 GB compressed).
 - `docs/` — [documentation index](README.md), [pipeline overview](medicaid_analysis.md),
   [analysis guides](analysis/README.md) and the [manuscript sources](manuscript/README.md).
-- Root `README.md` — dataset schema, coverage, quick start, technology table.
+- Root `README.md` — repository overview and links to the analysis and manuscript.
+- [Data dictionary](analysis/data_dictionary.md) — source dataset, columns, and
+  observation grain.
 
 ## Conventions observed
 
@@ -16,7 +18,9 @@
   aggregate analysis outputs and publication artifacts.
 - Analysis is sectioned and modular; outputs land in `medicaid_analysis/output/`
   and `medicaid_analysis/plots/`.
-- `uv sync` + `uv run main.py` inside `medicaid_analysis/` per root README (all 40 sections; `run_multi_scale.py` for per-scale runs).
+- `uv sync --locked` + `uv run main.py` inside `medicaid_analysis/` per the
+  [analysis workflow](medicaid_analysis.md) (all 40 sections;
+  `run_multi_scale.py` for per-scale runs).
 
 ## How docs here are maintained
 
@@ -26,5 +30,5 @@
 
 ## Notes for agents
 
-- Do not fabricate dataset statistics; the root README's schema table is the
-  reference (source: HHS Open Data "Medicaid Provider Spending").
+- Use the [data dictionary](analysis/data_dictionary.md) for column definitions
+  and the [archive replay](reproduce.md) to verify manuscript totals.
