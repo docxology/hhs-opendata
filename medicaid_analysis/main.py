@@ -14,6 +14,8 @@ Usage:
 
 import sys
 import time
+from functools import partial
+
 import argparse
 import pandas as pd
 from pathlib import Path
@@ -93,7 +95,7 @@ def should_run(section_num: int, args) -> bool:
     return True
 
 
-def run_section(section_num: int, func, *args, **kwargs):
+def run_section(section_num: int, func, *args, failed_sections=None, **kwargs):
     """Run an analysis section with timing and error handling."""
     t0 = time.time()
     try:
@@ -101,6 +103,8 @@ def run_section(section_num: int, func, *args, **kwargs):
         log.info("  ✓ Section %d completed in %.1fs", section_num, time.time() - t0)
         return result
     except Exception as e:
+        if failed_sections is not None:
+            failed_sections.append(section_num)
         log.error("  ✗ Section %d FAILED: %s", section_num, e, exc_info=True)
         return None
 
@@ -108,6 +112,8 @@ def run_section(section_num: int, func, *args, **kwargs):
 def main():
     """Main pipeline orchestrator."""
     args = parse_args()
+    failed_sections = []
+    execute_section = partial(run_section, failed_sections=failed_sections)
     t_start = time.time()
 
     if args.csv:
@@ -143,95 +149,95 @@ def main():
 
     # ── S01–S05: EDA & Core Analysis ─────────────────────────────────────
     if should_run(1, args):
-        eda_result = run_section(1, s01_eda, con, csv)
+        eda_result = execute_section(1, s01_eda, con, csv)
     if should_run(2, args):
-        run_section(2, s02_monthly_trends, con, csv)
+        execute_section(2, s02_monthly_trends, con, csv)
     if should_run(3, args):
-        run_section(3, s03_top_procedures, con, csv)
+        execute_section(3, s03_top_procedures, con, csv)
     if should_run(4, args):
-        run_section(4, s04_top_providers, con, csv)
+        execute_section(4, s04_top_providers, con, csv)
     if should_run(5, args):
-        cost_df = run_section(5, s05_cost_efficiency, con, csv)
+        cost_df = execute_section(5, s05_cost_efficiency, con, csv)
 
     # ── S06–S10: Statistical & Provider Analysis ─────────────────────────
     if should_run(6, args):
         if cost_df is not None:
-            run_section(6, s06_anomaly_detection, con, csv, cost_df)
+            execute_section(6, s06_anomaly_detection, con, csv, cost_df)
         else:
             log.warning("  Skipping S06: requires S05 cost_df (run S05 first)")
     if should_run(7, args):
-        run_section(7, s07_billing_vs_servicing, con, csv)
+        execute_section(7, s07_billing_vs_servicing, con, csv)
     if should_run(8, args):
-        run_section(8, s08_concentration, con, csv)
+        execute_section(8, s08_concentration, con, csv)
     if should_run(9, args):
         if cost_df is not None:
-            run_section(9, s09_correlations, con, csv, cost_df)
+            execute_section(9, s09_correlations, con, csv, cost_df)
         else:
             log.warning("  Skipping S09: requires S05 cost_df (run S05 first)")
     if should_run(10, args):
-        run_section(10, s10_procedure_diversity, con, csv)
+        execute_section(10, s10_procedure_diversity, con, csv)
 
     # ── S11–S15: Temporal & Deep Analysis ────────────────────────────────
     if should_run(11, args):
-        run_section(11, s11_temporal_patterns, con, csv)
+        execute_section(11, s11_temporal_patterns, con, csv)
     if should_run(12, args):
-        run_section(12, s12_high_value_claims, con, csv)
+        execute_section(12, s12_high_value_claims, con, csv)
     if should_run(13, args):
-        run_section(13, s13_provider_growth, con, csv)
+        execute_section(13, s13_provider_growth, con, csv)
     if should_run(14, args):
-        run_section(14, s14_hcpcs_categories, con, csv)
+        execute_section(14, s14_hcpcs_categories, con, csv)
     if should_run(15, args):
-        run_section(15, s15_power_law, con, csv)
+        execute_section(15, s15_power_law, con, csv)
 
     # ── S16–S20: Network & Distributions ─────────────────────────────────
     if should_run(16, args):
-        run_section(16, s16_provider_network, con, csv)
+        execute_section(16, s16_provider_network, con, csv)
     if should_run(17, args):
         if cost_df is not None:
-            run_section(17, s17_statistical_tests, con, csv, cost_df)
+            execute_section(17, s17_statistical_tests, con, csv, cost_df)
         else:
             log.warning("  Skipping S17: requires S05 cost_df (run S05 first)")
     if should_run(18, args):
-        run_section(18, s18_spending_deciles, con, csv)
+        execute_section(18, s18_spending_deciles, con, csv)
     if should_run(19, args):
-        run_section(19, s19_beneficiary_intensity, con, csv)
+        execute_section(19, s19_beneficiary_intensity, con, csv)
     if should_run(20, args):
         if cost_df is not None:
-            run_section(20, s20_distribution_deep_dive, con, csv, cost_df)
+            execute_section(20, s20_distribution_deep_dive, con, csv, cost_df)
         else:
             log.warning("  Skipping S20: requires S05 cost_df (run S05 first)")
 
     # ── S21–S25: Rolling & Growth ────────────────────────────────────────
     if should_run(21, args):
-        run_section(21, s21_rolling_cumulative, con, csv)
+        execute_section(21, s21_rolling_cumulative, con, csv)
     if should_run(22, args):
-        yoy_totals = run_section(22, s22_yoy_comparison, con, csv)
+        yoy_totals = execute_section(22, s22_yoy_comparison, con, csv)
     if should_run(23, args):
-        run_section(23, s23_procedure_cooccurrence, con, csv)
+        execute_section(23, s23_procedure_cooccurrence, con, csv)
     if should_run(24, args):
-        run_section(24, s24_provider_tenure, con, csv)
+        execute_section(24, s24_provider_tenure, con, csv)
     if should_run(25, args):
-        run_section(25, s25_spending_velocity, con, csv)
+        execute_section(25, s25_spending_velocity, con, csv)
 
     # ── S26–S32: Size, Specialization & Summaries ────────────────────────
     if should_run(26, args):
-        run_section(26, s26_claims_size_distribution, con, csv)
+        execute_section(26, s26_claims_size_distribution, con, csv)
     if should_run(27, args):
-        run_section(27, s27_provider_specialization, con, csv)
+        execute_section(27, s27_provider_specialization, con, csv)
     if should_run(28, args):
         if cost_df is not None:
-            run_section(28, s28_outlier_profiles, con, csv, cost_df)
+            execute_section(28, s28_outlier_profiles, con, csv, cost_df)
         else:
             log.warning("  Skipping S28: requires S05 cost_df (run S05 first)")
     if should_run(29, args):
-        run_section(29, s29_market_share_dynamics, con, csv)
+        execute_section(29, s29_market_share_dynamics, con, csv)
     if should_run(30, args):
-        run_section(30, s30_hcpcs_lifecycle, con, csv)
+        execute_section(30, s30_hcpcs_lifecycle, con, csv)
     if should_run(31, args):
-        run_section(31, s31_benfords_law, con, csv)
+        execute_section(31, s31_benfords_law, con, csv)
     if should_run(32, args):
         if eda_result is not None:
-            run_section(32, s32_executive_summary, con, csv, eda_result, yoy_totals)
+            execute_section(32, s32_executive_summary, con, csv, eda_result, yoy_totals)
         else:
             log.warning("  Skipping S32: requires S01 eda_result (run S01 first)")
 
@@ -240,23 +246,23 @@ def main():
     cost_outlier_df = relationship_df = temporal_fraud_df = None
 
     if should_run(33, args):
-        upcoding_df = run_section(33, s33_upcoding_detection, con, csv)
+        upcoding_df = execute_section(33, s33_upcoding_detection, con, csv)
     if should_run(34, args):
-        velocity_df = run_section(34, s34_billing_velocity_anomalies, con, csv)
+        velocity_df = execute_section(34, s34_billing_velocity_anomalies, con, csv)
     if should_run(35, args):
-        phantom_df = run_section(35, s35_phantom_billing, con, csv)
+        phantom_df = execute_section(35, s35_phantom_billing, con, csv)
     if should_run(36, args):
-        run_section(36, s36_provider_clustering, con, csv)
+        execute_section(36, s36_provider_clustering, con, csv)
     if should_run(37, args):
-        cost_outlier_df = run_section(37, s37_cost_outliers_by_procedure, con, csv)
+        cost_outlier_df = execute_section(37, s37_cost_outliers_by_procedure, con, csv)
     if should_run(38, args):
-        relationship_df = run_section(38, s38_billing_servicing_anomalies, con, csv)
+        relationship_df = execute_section(38, s38_billing_servicing_anomalies, con, csv)
     if should_run(39, args):
-        temporal_fraud_df = run_section(39, s39_temporal_anomalies, con, csv)
+        temporal_fraud_df = execute_section(39, s39_temporal_anomalies, con, csv)
     if should_run(40, args):
         # Composite requires all prior fraud DataFrames
         empty = pd.DataFrame(columns=["BILLING_PROVIDER_NPI_NUM"])
-        run_section(40, s40_composite_fraud_score, con, csv,
+        execute_section(40, s40_composite_fraud_score, con, csv,
                    upcoding_df if upcoding_df is not None else empty,
                    velocity_df if velocity_df is not None else empty,
                    phantom_df if phantom_df is not None else empty,
@@ -268,11 +274,14 @@ def main():
     elapsed = time.time() - t_start
     log.info("")
     log.info("=" * 72)
-    log.info("PIPELINE COMPLETE — %.1f minutes (%.0f seconds)", elapsed / 60, elapsed)
+    if failed_sections:
+        log.error("PIPELINE INCOMPLETE — failed sections: %s", ", ".join(map(str, failed_sections)))
+    else:
+        log.info("PIPELINE COMPLETE — %.1f minutes (%.0f seconds)", elapsed / 60, elapsed)
     log.info("=" * 72)
 
     con.close()
-    return 0
+    return int(bool(failed_sections))
 
 
 if __name__ == "__main__":
