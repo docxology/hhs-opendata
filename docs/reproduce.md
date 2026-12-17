@@ -10,6 +10,8 @@ omits it, fetch that public commit first.
 For the full analytical workflow and raw input requirements, see the
 [analysis guide](medicaid_analysis.md). The publication replay uses
 the checked-in aggregate outputs.
+See the [archive replay interface](api/README.md) for input checks,
+output fields, and failure handling.
 
 From the repository root, use a dedicated
 [Docxology Template checkout](https://github.com/docxology/template)
