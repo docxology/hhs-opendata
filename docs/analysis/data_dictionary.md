@@ -2,11 +2,21 @@
 
 ## Source Dataset
 
-**File**: `data/medicaid-provider-spending.csv`  
-**Source**: CMS (Centers for Medicare & Medicaid Services) — Medicaid Provider Utilization  
-**Granularity**: One row per (billing provider × servicing provider × HCPCS code × month)
+The default input path is `data/medicaid-provider-spending.csv` at the
+repository root. The legacy pipeline expects one aggregate row per billing
+provider, servicing provider, HCPCS code, and service month.
+
+The [HHS Medicaid Provider Spending release page](https://opendata.hhs.gov/datasets/medicaid-provider-spending/)
+publishes the dataset. The [input compatibility guide](../medicaid_analysis.md#raw-input-compatibility)
+records the 2026-02-09 release and explains how its advertised count headers
+differ from the legacy headers below. The retained archive covers January 2018
+through December 2024. Its exact historical raw release is unverified.
 
 ## Column Definitions
+
+These fields describe the legacy CSV expected by the pipeline.
+[Annual aggregation](../../medicaid_analysis/eda/trends.py) appends `-01`
+to the month text before casting it to a date for calendar calculations.
 
 | Column | Type | Description |
 |---|---|---|
@@ -16,9 +26,22 @@
 | `HCPCS_CODE` | `VARCHAR` | Healthcare Common Procedure Coding System code |
 | `TOTAL_PAID` | `FLOAT` | Total Medicaid payment amount (USD) for this row |
 | `TOTAL_CLAIMS` | `INTEGER` | Total number of claims for this row |
-| `TOTAL_UNIQUE_BENEFICIARIES` | `INTEGER` | Unique Medicaid beneficiaries served |
+| `TOTAL_UNIQUE_BENEFICIARIES` | `INTEGER` | Unique beneficiaries within the aggregate row |
+
+The historical release’s suppression policy and encoding for withheld counts
+are unverified. Preserve missing or withheld counts as missing. Do not record
+them as zero. Count-based ratios require usable denominators. For example,
+[cost-efficiency analysis](../../medicaid_analysis/eda/cost_efficiency.py)
+selects rows with positive claim and beneficiary counts.
 
 ## Full Dataset Statistics
+
+These `FULL_*` values are [repository reference and scaling constants](../../medicaid_analysis/utils/config.py).
+The [retained exploratory summary](https://github.com/docxology/hhs-opendata/blob/317c24bbdd823a89a85853982919b3735bcaaefd/medicaid_analysis/output/100pct/01_eda_summary.json)
+reports the same row, claim, provider, and code counts. Its paid total is
+1,093,562,833,513.2349 USD, distinct from the reference paid constant
+listed below. The [archive replay guide](../reproduce.md) describes how
+to verify the archived summary and annual table.
 
 | Metric | Value |
 |---|---|
@@ -31,7 +54,8 @@
 
 ## Derived Metrics
 
-Common computed columns used across analysis sections:
+These are shorthand descriptions. Follow the [module reference](modules.md)
+to the implementation for each section’s filters, aggregation, and output.
 
 | Metric | Formula | Used In |
 |---|---|---|
@@ -45,16 +69,22 @@ Common computed columns used across analysis sections:
 
 ## HCPCS Code Categories
 
-| Prefix | Category | Examples |
-|---|---|---|
-| `99xxx` | E&M (Evaluation & Management) | Office visits, consultations |
-| `Txxxx` | State-Specific Codes | State-defined services |
-| `Sxxxx` | Commercial Payer Codes | Non-Medicare services |
-| `Jxxxx` | Drug Administration | Injectable drugs |
-| `Hxxxx` | Behavioral Health | Mental health, substance abuse |
-| `Gxxxx` | Temporary Procedures | CMS temporary codes |
-| `Axxxx` | Transport & Supplies | Ambulance, medical supplies |
-| `Dxxxx` | Dental | Dental procedures |
-| `10004–69990` | Surgery | Surgical procedures |
-| `70010–79999` | Radiology | Imaging & radiation |
-| `80047–89398` | Pathology/Lab | Laboratory tests |
+The table shows selected repository-specific groups in
+[`s14_hcpcs_categories`](../../medicaid_analysis/procedures/categories.py).
+Codes that match none of the implementation’s rules are grouped under
+`Other`. See the [CMS HCPCS resource](https://www.cms.gov/medicare/coding-billing/healthcare-common-procedure-system)
+for the official code set.
+
+| Pattern | Repository group |
+| --- | --- |
+| Starts with `99` | E&M (99xxx) |
+| Starts with `T` | State Codes (T) |
+| Starts with `S` | Commercial (S) |
+| Starts with `J` | Drugs (J) |
+| Starts with `H` | Behavioral Health (H) |
+| Starts with `G` | Temporary Procedures (G) |
+| Starts with `A` | Transport/Supplies (A) |
+| Starts with `D` | Dental (D) |
+| `10004–69990` | Surgery |
+| `70010–79999` | Radiology |
+| `80047–89398` | Pathology/Lab |
