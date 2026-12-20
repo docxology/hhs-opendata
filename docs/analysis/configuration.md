@@ -24,7 +24,7 @@ from `medicaid_analysis/`.
 |---|---|---|
 | `BASE_DIR` | Analysis package directory | `medicaid_analysis/`, resolved from `config.py` |
 | `DATA_DIR` | Raw CSV directory | `data/` at the repository root |
-| `OUTPUT_DIR` | Generated CSVs | `medicaid_analysis/output/`, overridden by `MEDICAID_OUTPUT_DIR` |
+| `OUTPUT_DIR` | Generated analysis tables and summaries (CSV and JSON) | `medicaid_analysis/output/`, overridden by `MEDICAID_OUTPUT_DIR` |
 | `PLOTS_DIR` | Generated plots | `medicaid_analysis/plots/`, overridden by `MEDICAID_PLOTS_DIR` |
 | `FULL_CSV` | Full raw dataset | `DATA_DIR / "medicaid-provider-spending.csv"` |
 | `SAMPLE_CSV` | Default sample | `DATA_DIR / "sample.csv"` |
@@ -82,7 +82,7 @@ Each section logs:
 
 - Section banner (`═══ N. Title ═══`)
 - Key metrics and summary statistics
-- Output file paths (CSV and PNG)
+- Output file paths (CSV, JSON, and PNG)
 - Timing information
 
 ## Output Organization
