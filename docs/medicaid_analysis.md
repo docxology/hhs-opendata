@@ -2,7 +2,13 @@
 
 ## What It Does
 
-Analyzes ~227M rows of CMS Medicaid provider spending data through 40 automated analysis sections, generating 58+ CSVs and 43+ visualizations.
+The pipeline provides 40 analysis sections for a compatible Medicaid provider
+spending CSV. The [retained snapshot](https://github.com/docxology/hhs-opendata/tree/317c24bbdd823a89a85853982919b3735bcaaefd/medicaid_analysis)
+records 227,083,361 input rows from January 2018 through December 2024. Its
+tracked `output/100pct/` and `plots/100pct/` directories contain 57 CSVs and
+43 PNGs, respectively, including subdirectories. These counts describe the
+retained snapshot. The files produced by a new run also depend on section
+selection and settings.
 
 ## Pipeline Architecture
 
@@ -19,7 +25,25 @@ medicaid_analysis/
 └── fraud/                  # Fraud detection (8 modules)
 ```
 
-**Total: 42 Python modules across 8 packages**
+**Total: 42 implementation modules across 8 packages**, excluding package
+initializers and top-level scripts.
+
+## Raw input compatibility
+
+The pipeline expects `data/medicaid-provider-spending.csv` at the repository
+root by default. Its SQL uses the legacy count headers `TOTAL_CLAIMS` and
+`TOTAL_UNIQUE_BENEFICIARIES`, plus the other fields in the
+[data dictionary](analysis/data_dictionary.md). `CLAIM_FROM_MONTH` is a
+`YYYY-MM` field in the input contract.
+
+The [HHS Medicaid Provider Spending by HCPCS release page](https://opendata.hhs.gov/datasets/medicaid-provider-spending/)
+currently lists release `2026-02-09` and advertises the count headers
+`TOTAL_CLAIM_LINES` and `TOTAL_PATIENTS`. The pipeline has no automatic column
+mapping. Check the header and count definitions before using a download. For
+a fresh run, use a compatible input with a recorded release identifier,
+retrieval date, and checksum. The publisher's checksum identifies its CSV ZIP.
+The [archive replay](reproduce.md) verifies retained output digests, and the
+repository lacks a raw-file digest linking that download to the archived run.
 
 ## Quick Start
 
@@ -38,7 +62,13 @@ uv run main.py --sections 1 5 32
 
 # Skip fraud detection
 uv run main.py --skip-fraud
+
+# Use a separately identified compatible CSV
+uv run main.py --csv /path/to/compatible.csv
 ```
+
+See the [configuration guide](analysis/configuration.md#cli-options) for input
+precedence, sampling, and output locations.
 
 ## Sections Overview
 
@@ -72,4 +102,8 @@ and stages manuscript inputs without processing the full raw CSV.
 
 ## Dependencies
 
-`pandas`, `numpy`, `matplotlib`, `seaborn`, `duckdb`, `scipy`, `scikit-learn`
+The [project manifest](../medicaid_analysis/pyproject.toml) declares `duckdb`,
+`matplotlib`, `numpy`, `pandas`, `polars`, `pytest`, `requests`,
+`scikit-learn`, `scipy`, `seaborn`, and `tqdm` as direct dependencies.
+`pytest` is the test runner. Use the [lockfile](../medicaid_analysis/uv.lock)
+with `uv sync --locked` to install the pinned versions.
