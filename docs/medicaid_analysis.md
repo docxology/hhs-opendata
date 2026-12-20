@@ -37,15 +37,20 @@ root by default. Its SQL uses the legacy count headers `TOTAL_CLAIMS` and
 `YYYY-MM` field in the input contract.
 
 The [HHS Medicaid Provider Spending by HCPCS release page](https://opendata.hhs.gov/datasets/medicaid-provider-spending/)
-currently lists release `2026-02-09` and advertises the count headers
-`TOTAL_CLAIM_LINES` and `TOTAL_PATIENTS`. The pipeline has no automatic column
-mapping. Check the header and count definitions before using a download. HHS
-publishes separate SHA-256 digests for the CSV and ZIP. Verify the exact
+currently lists release `2026-02-09`. Its [versioned release metadata](https://opendata.hhs.gov/data/page-exports/medicaid-provider-spending/2026-02-09/page.md)
+defines `TOTAL_CLAIM_LINES` as a count of claim lines and `TOTAL_PATIENTS` as
+the unique-beneficiary count within the published aggregate row. One claim
+can contribute multiple lines. Renaming `TOTAL_CLAIM_LINES` to `TOTAL_CLAIMS`
+would leave the denominator measured in claim lines. The pipeline has no
+automatic column mapping. Verify the count definitions before treating a
+download as compatible with the legacy input contract. HHS publishes separate
+SHA-256 digests for the CSV and ZIP. Verify the exact
 downloaded file against its corresponding digest, and record the release
 identifier, retrieval date, and checksum of the compatible CSV actually
 passed to the pipeline. The [archive replay](reproduce.md) verifies retained
-output digests. The retained evidence does not link either published digest
-to the raw input used for the archived run.
+output digests. The current publisher metadata applies to the currently
+advertised release. The exact historical input and its checksum remain
+unverified for the archived run.
 
 ## Quick Start
 
@@ -104,7 +109,8 @@ and stages manuscript inputs without processing the full raw CSV.
 
 ## Dependencies
 
-The [project manifest](../medicaid_analysis/pyproject.toml) declares `duckdb`,
+The [project manifest](../medicaid_analysis/pyproject.toml) requires Python 3.12
+or newer. It declares `duckdb`,
 `matplotlib`, `numpy`, `pandas`, `polars`, `pytest`, `requests`,
 `scikit-learn`, `scipy`, `seaborn`, and `tqdm` as direct dependencies.
 `pytest` is the test runner. Use the [lockfile](../medicaid_analysis/uv.lock)
