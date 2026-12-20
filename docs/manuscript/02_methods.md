@@ -12,4 +12,4 @@ figure. It reconciles annual claim totals to the archived overall
 record. The paid totals agree within two dollars across the different
 aggregation orders. Decimal rounding gives the displayed billions
 and trillions. Full commands are in the
-[reproduction guide](https://github.com/docxology/hhs-opendata/blob/main/docs/reproduce.md).
+[reproduction guide](https://github.com/docxology/hhs-opendata/blob/9ccf8df2d5a2f8c5be3f723133d0ea97354637ef/docs/reproduce.md).
