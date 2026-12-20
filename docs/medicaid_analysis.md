@@ -39,11 +39,13 @@ root by default. Its SQL uses the legacy count headers `TOTAL_CLAIMS` and
 The [HHS Medicaid Provider Spending by HCPCS release page](https://opendata.hhs.gov/datasets/medicaid-provider-spending/)
 currently lists release `2026-02-09` and advertises the count headers
 `TOTAL_CLAIM_LINES` and `TOTAL_PATIENTS`. The pipeline has no automatic column
-mapping. Check the header and count definitions before using a download. For
-a fresh run, use a compatible input with a recorded release identifier,
-retrieval date, and checksum. The publisher's checksum identifies its CSV ZIP.
-The [archive replay](reproduce.md) verifies retained output digests, and the
-repository lacks a raw-file digest linking that download to the archived run.
+mapping. Check the header and count definitions before using a download. HHS
+publishes separate SHA-256 digests for the CSV and ZIP. Verify the exact
+downloaded file against its corresponding digest, and record the release
+identifier, retrieval date, and checksum of the compatible CSV actually
+passed to the pipeline. The [archive replay](reproduce.md) verifies retained
+output digests. The retained evidence does not link either published digest
+to the raw input used for the archived run.
 
 ## Quick Start
 
