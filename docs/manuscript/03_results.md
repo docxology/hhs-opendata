@@ -15,4 +15,9 @@ nominal dollars rounded to billions.
 | 2023 | 198.795 |
 | 2024 | 184.983 |
 
+| Measure | Reconciliation with archived summary |
+| --- | --- |
+| Annual claim counts | The sum is 18,825,564,012 claims, exactly matching the archived summary. |
+| Annual payments | The sum falls within the tolerance described in Methods. |
+
 ![Archived annual Medicaid payments by calendar year.](../../output/figures/archived-yearly-spending.png){#fig:archived-yearly-spending}
