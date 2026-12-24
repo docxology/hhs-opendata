@@ -27,13 +27,17 @@ def s17_statistical_tests(con, csv: str, cost_df: pd.DataFrame):
         sample = v.sample(n=min(50_000, n), random_state=42).values
         try:
             _, p_normal = scipy_stats.normaltest(sample)
-        except Exception:
-            p_normal = 0.0
+            if np.isnan(p_normal):
+                log.warning("  Normality test produced no p-value for %s", name)
+        except Exception as exc:
+            p_normal = np.nan
+            log.warning("  Normality test failed for %s: %s", name, exc)
         log_v = np.log1p(v[v > 0])
         log_skew = float(log_v.skew())
+        is_normal = None if np.isnan(p_normal) else bool(p_normal > 0.05)
         results.append({
             "metric": name, "n": n, "skewness": skew, "kurtosis": kurt,
-            "p_normal": p_normal, "is_normal": p_normal > 0.05, "log_skewness": log_skew,
+            "p_normal": p_normal, "is_normal": is_normal, "log_skewness": log_skew,
         })
         log.info("  %s: skew=%.2f, kurt=%.2f, p_normal=%.2e, log_skew=%.2f",
                  name, skew, kurt, p_normal, log_skew)

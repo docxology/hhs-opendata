@@ -15,8 +15,10 @@ def s38_billing_servicing_anomalies(con, csv: str):
         FROM '{csv}' WHERE BILLING_PROVIDER_NPI_NUM != SERVICING_PROVIDER_NPI_NUM
         GROUP BY BILLING_PROVIDER_NPI_NUM, SERVICING_PROVIDER_NPI_NUM
     """)
-    billing_totals = relationships.groupby("BILLING_PROVIDER_NPI_NUM")["relationship_paid"].sum().reset_index()
-    billing_totals.columns = ["BILLING_PROVIDER_NPI_NUM", "billing_total"]
+    billing_totals = query(con, f"""
+        SELECT BILLING_PROVIDER_NPI_NUM, SUM(TOTAL_PAID) AS billing_total
+        FROM '{csv}' GROUP BY BILLING_PROVIDER_NPI_NUM
+    """)
     relationships = relationships.merge(billing_totals, on="BILLING_PROVIDER_NPI_NUM")
     relationships["concentration_pct"] = relationships["relationship_paid"] / relationships["billing_total"].clip(lower=1) * 100
     relationships["flag_concentrated"] = (relationships["concentration_pct"] > 90) & (relationships["relationship_paid"] > 10000)

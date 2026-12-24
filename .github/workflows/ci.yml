@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  analysis-tests:
+    name: Analysis tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: medicaid_analysis
+    env:
+      MEDICAID_OUTPUT_DIR: ${{ github.workspace }}/.ci/output
+      MEDICAID_PLOTS_DIR: ${{ github.workspace }}/.ci/plots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: medicaid_analysis/uv.lock
+      - name: Install locked dependencies
+        run: uv sync --locked
+      - name: Compile Python sources
+        run: uv run --locked python -m compileall -q -x '\.venv' .
+      - name: Run pytest
+        run: uv run --locked python -m pytest tests/ -rs
+      - name: Ensure no tracked outputs changed
+        working-directory: .
+        run: git diff --exit-code
+
+  archive-replay:
+    name: Archive replay
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Replay archived aggregates
+        run: |
+          python3 docs/replay_archive.py
+          rm -rf output
+      - name: Ensure no tracked outputs changed
+        run: git diff --exit-code
