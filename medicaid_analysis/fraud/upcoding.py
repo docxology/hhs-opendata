@@ -9,27 +9,33 @@ def s33_upcoding_detection(con, csv: str):
     banner(33, "Upcoding Detection")
 
     upcoding = query(con, f"""
-        WITH code_stats AS (
-            SELECT HCPCS_CODE,
-                   AVG(TOTAL_PAID / NULLIF(TOTAL_CLAIMS, 0)) AS peer_avg_cpc,
-                   STDDEV(TOTAL_PAID / NULLIF(TOTAL_CLAIMS, 0)) AS peer_std_cpc,
-                   COUNT(*) AS n_providers
+        WITH provider_code AS (
+            SELECT BILLING_PROVIDER_NPI_NUM, HCPCS_CODE,
+                   SUM(TOTAL_PAID) AS total_paid, SUM(TOTAL_CLAIMS) AS total_claims,
+                   SUM(TOTAL_PAID) / NULLIF(SUM(TOTAL_CLAIMS), 0) AS provider_cpc
             FROM '{csv}' WHERE TOTAL_CLAIMS > 0
+            GROUP BY BILLING_PROVIDER_NPI_NUM, HCPCS_CODE
+        ),
+        code_stats AS (
+            SELECT HCPCS_CODE,
+                   AVG(provider_cpc) AS peer_avg_cpc,
+                   STDDEV(provider_cpc) AS peer_std_cpc,
+                   COUNT(*) AS n_providers
+            FROM provider_code
             GROUP BY HCPCS_CODE HAVING n_providers >= 20
         ),
         provider_deviation AS (
-            SELECT r.BILLING_PROVIDER_NPI_NUM, r.HCPCS_CODE,
-                   r.TOTAL_PAID / NULLIF(r.TOTAL_CLAIMS, 0) AS provider_cpc,
-                   cs.peer_avg_cpc, cs.peer_std_cpc,
+            SELECT pc.BILLING_PROVIDER_NPI_NUM, pc.HCPCS_CODE,
+                   pc.provider_cpc, cs.peer_avg_cpc, cs.peer_std_cpc,
                    CASE WHEN cs.peer_std_cpc > 0
-                        THEN (r.TOTAL_PAID / NULLIF(r.TOTAL_CLAIMS, 0) - cs.peer_avg_cpc) / cs.peer_std_cpc
+                        THEN (pc.provider_cpc - cs.peer_avg_cpc) / cs.peer_std_cpc
                         ELSE 0 END AS z_score,
-                   r.TOTAL_PAID, r.TOTAL_CLAIMS
-            FROM '{csv}' r JOIN code_stats cs ON r.HCPCS_CODE = cs.HCPCS_CODE
-            WHERE r.TOTAL_CLAIMS > 0
+                   pc.total_paid, pc.total_claims
+            FROM provider_code pc JOIN code_stats cs ON pc.HCPCS_CODE = cs.HCPCS_CODE
         )
         SELECT BILLING_PROVIDER_NPI_NUM,
-               COUNT(*) AS n_codes, AVG(z_score) AS avg_z_score, MAX(z_score) AS max_z_score,
+               COUNT(DISTINCT HCPCS_CODE) AS n_codes, AVG(z_score) AS avg_z_score,
+               MAX(z_score) AS max_z_score,
                SUM(CASE WHEN z_score > 2 THEN 1 ELSE 0 END) AS high_z_count,
                SUM(TOTAL_PAID) AS total_paid, SUM(TOTAL_CLAIMS) AS total_claims
         FROM provider_deviation GROUP BY BILLING_PROVIDER_NPI_NUM HAVING n_codes >= 3

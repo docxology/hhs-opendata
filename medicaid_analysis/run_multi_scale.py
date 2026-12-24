@@ -137,7 +137,8 @@ def main():
     log.info("=" * 72)
     for pct, ok in results.items():
         status = "✓ PASSED" if ok else "✗ FAILED"
-        log.info("  %3d%%  %s  →  output/%s/", pct, status, SCALES[pct]["label"])
+        label = SCALES.get(pct, {}).get("label", "unknown")
+        log.info("  %3d%%  %s  →  output/%s/", pct, status, label)
     log.info("=" * 72)
 
     return 0 if all(results.values()) else 1

@@ -16,8 +16,9 @@ def s35_phantom_billing(con, csv: str):
         FROM '{csv}' WHERE TOTAL_CLAIMS > 0 AND TOTAL_UNIQUE_BENEFICIARIES > 0
         GROUP BY BILLING_PROVIDER_NPI_NUM, HCPCS_CODE
     """)
-    phantom["claims_per_bene"] = phantom["total_claims"] / phantom["total_bene"]
-    phantom["paid_per_bene"] = phantom["total_paid"] / phantom["total_bene"]
+    phantom["avg_monthly_bene"] = phantom["total_bene"] / phantom["active_months"].clip(lower=1)
+    phantom["claims_per_bene"] = phantom["total_claims"] / phantom["avg_monthly_bene"]
+    phantom["paid_per_bene"] = phantom["total_paid"] / phantom["avg_monthly_bene"]
     phantom["claims_per_month"] = phantom["total_claims"] / phantom["active_months"].clip(lower=1)
 
     peer_stats = phantom.groupby("HCPCS_CODE").agg(

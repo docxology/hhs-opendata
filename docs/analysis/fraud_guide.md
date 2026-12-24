@@ -12,10 +12,11 @@ The fraud detection module (sections 33–40) implements seven independent detec
 
 **Methodology**:
 
-- For each HCPCS code with ≥20 providers, compute `peer_avg_cpc` and `peer_std_cpc`
+- Aggregate each provider/HCPCS pair across months to one cost-per-claim value (`SUM(paid) / SUM(claims)`)
+- For each HCPCS code with ≥20 providers, compute `peer_avg_cpc` and `peer_std_cpc` across distinct providers
 - Calculate each provider's z-score: `(provider_cpc - peer_avg) / peer_std`
-- Aggregate z-scores per provider across all their codes
-- **Flag if**: `avg_z_score > 1.5` OR `upcode_ratio > 0.5` (fraction of codes >2σ)
+- Aggregate z-scores per provider across distinct HCPCS codes
+- **Flag if**: `avg_z_score > 1.5` OR `upcode_ratio > 0.5` (fraction of distinct codes >2σ)
 
 **Interpretation**: Consistently high z-scores indicate billing at rates well above peers for the same procedures — a classic upcoding signal.
 
@@ -42,7 +43,7 @@ The fraud detection module (sections 33–40) implements seven independent detec
 
 **Methodology**:
 
-- For each provider-HCPCS pair, compute `claims_per_bene`
+- For each provider-HCPCS pair, compute `claims_per_bene` as total claims divided by the average monthly unique beneficiary count (monthly counts are averaged rather than summed)
 - Compare to peer P95 for the same HCPCS code
 - **Flag if**: `ratio_to_P95 > 3` OR `claims_per_bene > 50` (absolute cap)
 
@@ -84,7 +85,7 @@ The fraud detection module (sections 33–40) implements seven independent detec
 
 **Methodology**:
 
-- For each billing-servicing NPI pair, compute `concentration_pct` (share of billing entity's total)
+- For each billing-servicing NPI pair, compute `concentration_pct` (share of the billing entity's total paid spending, including same-provider billing)
 - **Flag concentrated**: >90% of billing through single servicing provider + >$10K
 - **Flag broad**: Shared HCPCS codes > P95 threshold across all pairs
 

@@ -246,7 +246,7 @@ and [derived metrics](data_dictionary.md#derived-metrics) describe shared fields
 ### S33 — Upcoding Detection
 
 - **Module**: [`fraud/upcoding.py`](../../medicaid_analysis/fraud/upcoding.py)
-- **Method**: Per-provider z-score deviation from peer cost-per-claim
+- **Method**: Per-provider z-score deviation from peer cost-per-claim at the provider-HCPCS grain
 - **Flags**: avg_z > 1.5 or upcode ratio > 50%
 - **Outputs**: `fraud/33_upcoding_flagged.csv`, `fraud/33_upcoding.png`
 
@@ -259,7 +259,7 @@ and [derived metrics](data_dictionary.md#derived-metrics) describe shared fields
 ### S35 — Phantom Billing
 
 - **Module**: [`fraud/phantom.py`](../../medicaid_analysis/fraud/phantom.py)
-- **Method**: Claims/beneficiary ratio vs peer P95; flag if >3x or >50 absolute
+- **Method**: Claims / average monthly beneficiary vs peer P95; flag if >3x or >50 absolute
 - **Outputs**: `fraud/35_phantom_providers.csv`, `fraud/35_phantom_billing.png`
 
 ### S36 — Provider Clustering
@@ -277,7 +277,7 @@ and [derived metrics](data_dictionary.md#derived-metrics) describe shared fields
 ### S38 — Billing-Servicing Anomalies
 
 - **Module**: [`fraud/relationships.py`](../../medicaid_analysis/fraud/relationships.py)
-- **Method**: Concentration >90% + high volume, or broad code sharing
+- **Method**: Concentration >90% of total billing + high volume, or broad code sharing
 - **Outputs**: `fraud/38_billing_servicing_anomalies.csv`, `fraud/38_billing_servicing.png`
 
 ### S39 — Temporal Anomalies

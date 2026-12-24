@@ -61,7 +61,8 @@ to the implementation for each section’s filters, aggregation, and output.
 |---|---|---|
 | Cost per Claim | `TOTAL_PAID / TOTAL_CLAIMS` | S05, S06, S17, S33, S37 |
 | Cost per Beneficiary | `TOTAL_PAID / TOTAL_UNIQUE_BENEFICIARIES` | S05, S19 |
-| Claims per Beneficiary | `TOTAL_CLAIMS / TOTAL_UNIQUE_BENEFICIARIES` | S19, S35 |
+| Claims per Beneficiary | `TOTAL_CLAIMS / TOTAL_UNIQUE_BENEFICIARIES` | S19 |
+| Claims per Beneficiary (S35) | Total claims / average monthly unique beneficiaries | S35 |
 | Provider HHI | `Σ(code_share²)` per provider | S27 |
 | Gini Coefficient | Lorenz area ratio | S08 |
 | Spike Ratio | `monthly_paid / rolling_3mo_mean` | S34 |
