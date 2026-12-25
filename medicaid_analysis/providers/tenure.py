@@ -17,13 +17,18 @@ def s24_provider_tenure(con, csv: str):
                COUNT(DISTINCT HCPCS_CODE) AS procedure_count
         FROM '{csv}' GROUP BY BILLING_PROVIDER_NPI_NUM
     """)
-    tenure["first_dt"] = pd.to_datetime(tenure["first_month"])
-    tenure["last_dt"] = pd.to_datetime(tenure["last_month"])
-    tenure["tenure_months"] = ((tenure["last_dt"] - tenure["first_dt"]).dt.days / 30.44).round().astype(int)
+    first_dt = pd.to_datetime(tenure["first_month"])
+    last_dt = pd.to_datetime(tenure["last_month"])
+    tenure["tenure_months"] = (
+        (last_dt.dt.year - first_dt.dt.year) * 12
+        + (last_dt.dt.month - first_dt.dt.month)
+        + 1
+    )
     tenure["activity_rate"] = tenure["active_months"] / tenure["tenure_months"].clip(lower=1)
     tenure["avg_monthly_paid"] = tenure["total_paid"] / tenure["active_months"].clip(lower=1)
     tenure["cohort"] = pd.cut(tenure["tenure_months"], bins=[0, 6, 12, 24, 48, 200],
-                              labels=["<6mo", "6-12mo", "1-2yr", "2-4yr", "4yr+"])
+                              labels=["<6mo", "6-12mo", "1-2yr", "2-4yr", "4yr+"],
+                              include_lowest=True)
 
     cohort_summary = tenure.groupby("cohort", observed=True).agg(
         provider_count=("BILLING_PROVIDER_NPI_NUM", "count"), total_paid=("total_paid", "sum"),

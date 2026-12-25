@@ -17,13 +17,23 @@ def s32_executive_summary(con, csv: str, eda: dict, yoy_totals: pd.DataFrame):
     billing_npis = eda["billing_npis"]
     hcpcs_codes = eda["hcpcs_codes"]
 
+    total_claims = eda.get("total_claims")
+    if not total_claims:
+        total_claims = query(con, f"SELECT SUM(TOTAL_CLAIMS) AS total_claims FROM '{csv}'")["total_claims"].iloc[0]
+    avg_cost_per_claim = total_paid / total_claims if total_claims else 0.0
+    median_cost_per_claim = query(con, f"""
+        SELECT MEDIAN(TOTAL_PAID / NULLIF(TOTAL_CLAIMS, 0)) AS median_cpc
+        FROM '{csv}' WHERE TOTAL_CLAIMS > 0
+    """)["median_cpc"].iloc[0]
+    median_cost_per_claim = 0.0 if pd.isna(median_cost_per_claim) else float(median_cost_per_claim)
+
     kpis = {
         "Total Records": f"{row_count:,}",
         "Total Paid": usd_fmt(total_paid),
         "Billing Providers": f"{billing_npis:,}",
         "HCPCS Codes": f"{hcpcs_codes:,}",
-        "Avg Cost/Claim": f"${eda.get('avg_paid', 0):,.2f}",
-        "Median Cost/Claim": f"${eda.get('median_paid', 0):,.2f}",
+        "Avg Cost/Claim": f"${avg_cost_per_claim:,.2f}",
+        "Median Cost/Claim": f"${median_cost_per_claim:,.2f}",
     }
 
     monthly = query(con, f"""

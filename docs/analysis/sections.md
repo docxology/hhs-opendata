@@ -16,7 +16,7 @@ and [derived metrics](data_dictionary.md#derived-metrics) describe shared fields
 - **Module**: [`eda/summary.py`](../../medicaid_analysis/eda/summary.py)
 - **Outputs**: `01_summary_statistics.csv`, `01_numeric_summary.csv`, `01_eda_summary.json`
 - **Description**: Row counts, date range, unique providers/codes, numeric distribution summaries
-- **Returns**: Summary dictionary. S32 requires `row_count`, `total_paid`, `billing_npis`, and `hcpcs_codes`. S32 also reads `avg_paid` and `median_paid`, with a default of `0` for either missing key.
+- **Returns**: Summary dictionary. S32 requires `row_count`, `total_paid`, `total_claims`, `billing_npis`, and `hcpcs_codes`.
 
 ### S02 — Monthly & Yearly Spending Trends
 
@@ -68,7 +68,7 @@ and [derived metrics](data_dictionary.md#derived-metrics) describe shared fields
 ### S08 — Concentration Analysis
 
 - **Module**: [`stats/concentration.py`](../../medicaid_analysis/stats/concentration.py)
-- **Method**: Gini coefficient, HHI, Lorenz curve, top-N share
+- **Method**: Provider and procedure Gini coefficients, Lorenz curves, and top-10/top-100 provider shares (provider HHI is computed in S27)
 - **Outputs**: `08_concentration_metrics.csv`, `08_lorenz_curves.png`
 
 ### S09 — Correlations
@@ -89,7 +89,7 @@ and [derived metrics](data_dictionary.md#derived-metrics) describe shared fields
 
 - **Module**: [`stats/distribution_tests.py`](../../medicaid_analysis/stats/distribution_tests.py)
 - **CLI prerequisite**: S05 (`cost_df`)
-- **Method**: KS test, Shapiro-Wilk, Anderson-Darling, normality assessment
+- **Method**: D'Agostino's K² normality test (`scipy.stats.normaltest`, capped at 50,000 samples), skewness/kurtosis, log-transformed Q-Q plots
 - **Outputs**: `17_statistical_tests.csv`, `17_qq_plots.png`
 - **Returns**: pandas DataFrame of test statistics
 
@@ -103,7 +103,7 @@ and [derived metrics](data_dictionary.md#derived-metrics) describe shared fields
 
 - **Module**: [`stats/benfords_law.py`](../../medicaid_analysis/stats/benfords_law.py)
 - **Method**: First-digit conformance testing with chi-squared statistic
-- **Outputs**: `31_benfords_law.csv`, `31_benfords_law.png`
+- **Outputs**: `31_benfords_law.csv`, `31_benford_stats.csv`, `31_benfords_law.png`
 
 ---
 
@@ -137,7 +137,7 @@ and [derived metrics](data_dictionary.md#derived-metrics) describe shared fields
 
 - **Module**: [`providers/tenure.py`](../../medicaid_analysis/providers/tenure.py)
 - **Description**: Longevity, activity rate, tenure cohort analysis
-- **Outputs**: `24_provider_tenure.csv`, `24_provider_tenure.png`
+- **Outputs**: `24_provider_tenure.csv`, `24_cohort_summary.csv`, `24_provider_tenure.png`
 
 ### S27 — Provider Specialization (HHI)
 
@@ -237,6 +237,7 @@ and [derived metrics](data_dictionary.md#derived-metrics) describe shared fields
 - **Module**: [`visualization/executive.py`](../../medicaid_analysis/visualization/executive.py)
 - **CLI prerequisite**: S01 (`eda_result`). The year-over-year panel draws bars only when S22 (`yoy_totals`) supplies usable values.
 - **Outputs**: `32_executive_summary.png`
+- **KPIs**: `Avg Cost/Claim` is `total_paid / total_claims`; `Median Cost/Claim` is the median of per-record `TOTAL_PAID / TOTAL_CLAIMS`
 - **Returns**: Dictionary of dashboard summary measures
 
 ---
@@ -248,7 +249,7 @@ and [derived metrics](data_dictionary.md#derived-metrics) describe shared fields
 - **Module**: [`fraud/upcoding.py`](../../medicaid_analysis/fraud/upcoding.py)
 - **Method**: Per-provider z-score deviation from peer cost-per-claim at the provider-HCPCS grain
 - **Flags**: avg_z > 1.5 or upcode ratio > 50%
-- **Outputs**: `fraud/33_upcoding_flagged.csv`, `fraud/33_upcoding.png`
+- **Outputs**: `fraud/33_upcoding_all.csv`, `fraud/33_upcoding_flagged.csv`, `fraud/33_upcoding.png`
 
 ### S34 — Billing Velocity Anomalies
 
@@ -260,7 +261,7 @@ and [derived metrics](data_dictionary.md#derived-metrics) describe shared fields
 
 - **Module**: [`fraud/phantom.py`](../../medicaid_analysis/fraud/phantom.py)
 - **Method**: Claims / average monthly beneficiary vs peer P95; flag if >3x or >50 absolute
-- **Outputs**: `fraud/35_phantom_providers.csv`, `fraud/35_phantom_billing.png`
+- **Outputs**: `fraud/35_phantom_records.csv`, `fraud/35_phantom_providers.csv`, `fraud/35_phantom_billing.png`
 
 ### S36 — Provider Clustering
 
@@ -271,8 +272,8 @@ and [derived metrics](data_dictionary.md#derived-metrics) describe shared fields
 ### S37 — Cost Outliers by Procedure
 
 - **Module**: [`fraud/cost_outliers.py`](../../medicaid_analysis/fraud/cost_outliers.py)
-- **Method**: IQR fence (Q3 + 3×IQR) + excess ratio >3x median
-- **Outputs**: `fraud/37_cost_outlier_providers.csv`, `fraud/37_cost_outliers.png`
+- **Method**: Provider-HCPCS cost-per-claim aggregation, IQR fence (Q3 + 3×IQR) + excess ratio >3x median
+- **Outputs**: `fraud/37_cost_outlier_records.csv`, `fraud/37_cost_outlier_providers.csv`, `fraud/37_cost_outliers.png`
 
 ### S38 — Billing-Servicing Anomalies
 
@@ -284,7 +285,7 @@ and [derived metrics](data_dictionary.md#derived-metrics) describe shared fields
 
 - **Module**: [`fraud/temporal.py`](../../medicaid_analysis/fraud/temporal.py)
 - **Method**: Shannon entropy (P5) + coefficient of variation (>2)
-- **Outputs**: `fraud/39_temporal_flagged.csv`, `fraud/39_temporal_anomalies.png`
+- **Outputs**: `fraud/39_temporal_profiles.csv`, `fraud/39_temporal_flagged.csv`, `fraud/39_temporal_anomalies.png`
 
 ### S40 — Composite Fraud Risk Score
 
