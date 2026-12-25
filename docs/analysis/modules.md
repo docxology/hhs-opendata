@@ -34,11 +34,11 @@ section prerequisites and partial runs.
 | Module | Function | Section | Description |
 |---|---|---|---|
 | [`anomaly.py`](../../medicaid_analysis/stats/anomaly.py) | `s06_anomaly_detection` | S06 | Within-code cost-per-beneficiary z-scores and Isolation Forest on provider aggregates |
-| [`concentration.py`](../../medicaid_analysis/stats/concentration.py) | `s08_concentration` | S08 | Gini, HHI, Lorenz curve analysis |
+| [`concentration.py`](../../medicaid_analysis/stats/concentration.py) | `s08_concentration` | S08 | Gini, Lorenz curve, and top-N share analysis |
 | [`concentration.py`](../../medicaid_analysis/stats/concentration.py) | `s18_spending_deciles` | S18 | Provider spending decile breakdown |
 | [`correlations.py`](../../medicaid_analysis/stats/correlations.py) | `s09_correlations` | S09 | Correlation matrices (paid/claims/bene) |
 | [`power_law.py`](../../medicaid_analysis/stats/power_law.py) | `s15_power_law` | S15 | Power-law distribution fitting |
-| [`distribution_tests.py`](../../medicaid_analysis/stats/distribution_tests.py) | `s17_statistical_tests` | S17 | KS, Shapiro-Wilk, normality tests |
+| [`distribution_tests.py`](../../medicaid_analysis/stats/distribution_tests.py) | `s17_statistical_tests` | S17 | Skewness/kurtosis and D'Agostino K² normality tests |
 | [`benfords_law.py`](../../medicaid_analysis/stats/benfords_law.py) | `s31_benfords_law` | S31 | Benford's law conformance testing |
 
 ---

@@ -71,9 +71,11 @@ The fraud detection module (sections 33–40) implements seven independent detec
 
 **Methodology**:
 
-- Compute per-HCPCS IQR: `upper_fence = Q3 + 3 × IQR`
-- `excess_ratio = provider_cpc / median_cpc`
+- Aggregate each provider/HCPCS pair across months to one cost-per-claim value (`SUM(paid) / SUM(claims)`)
+- Compute per-HCPCS median/Q1/Q3 across distinct providers and the upper fence: `Q3 + 3 × IQR`
+- `excess_ratio = provider_cpc / median_cpc` (undefined for zero-median peer groups)
 - **Flag if**: `provider_cpc > upper_fence` AND `excess_ratio > 3`
+- `total_excess_paid` sums `(provider_cpc - median_cpc) × total_claims` above the peer median
 
 **Interpretation**: Charging 3x the median for the same HCPCS code (and above the Tukey fence) indicates pricing anomalies — potential fraud, waste, or abuse.
 

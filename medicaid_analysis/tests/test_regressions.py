@@ -5,6 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -206,3 +207,130 @@ def test_run_multi_scale_reports_unknown_scales_without_traceback(scales):
     for scale in scales:
         assert f"Unknown scale: {scale}%" in combined
     assert "✗ FAILED" in combined
+
+
+def test_s24_tenure_months_are_inclusive_calendar_months(tmp_path, monkeypatch):
+    from providers import s24_provider_tenure
+    from providers import tenure as tenure_module
+
+    output_dir = _redirect_outputs(tmp_path, monkeypatch)
+    monkeypatch.setattr(tenure_module, "OUTPUT_DIR", output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    def provider_row(provider: str, month: str) -> dict:
+        return {
+            "BILLING_PROVIDER_NPI_NUM": provider,
+            "SERVICING_PROVIDER_NPI_NUM": provider,
+            "HCPCS_CODE": "C001",
+            "CLAIM_FROM_MONTH": month,
+            "TOTAL_UNIQUE_BENEFICIARIES": 1,
+            "TOTAL_CLAIMS": 1,
+            "TOTAL_PAID": 10.0,
+        }
+
+    rows = [
+        provider_row("ONE_MONTH", "2024-01"),
+        provider_row("TWO_MONTH", "2024-01"),
+        provider_row("TWO_MONTH", "2024-02"),
+    ]
+
+    con = connect()
+    try:
+        s24_provider_tenure(con, _write_csv(tmp_path, rows))
+    finally:
+        con.close()
+
+    tenure = pd.read_csv(output_dir / "24_provider_tenure.csv")
+    cohort = pd.read_csv(output_dir / "24_cohort_summary.csv")
+    one_month = tenure[tenure["BILLING_PROVIDER_NPI_NUM"] == "ONE_MONTH"].iloc[0]
+    two_month = tenure[tenure["BILLING_PROVIDER_NPI_NUM"] == "TWO_MONTH"].iloc[0]
+
+    assert one_month["tenure_months"] == 1
+    assert one_month["activity_rate"] == pytest.approx(1.0)
+    assert one_month["cohort"] == "<6mo"
+    assert two_month["tenure_months"] == 2
+    assert two_month["activity_rate"] == pytest.approx(1.0)
+    assert (tenure["activity_rate"] <= 1).all()
+    assert cohort["provider_count"].sum() == len(tenure)
+
+
+def test_s32_executive_summary_uses_cost_per_claim(tmp_path, monkeypatch):
+    from visualization import s32_executive_summary
+
+    _redirect_outputs(tmp_path, monkeypatch)
+    rows = [
+        {
+            "BILLING_PROVIDER_NPI_NUM": provider,
+            "SERVICING_PROVIDER_NPI_NUM": provider,
+            "HCPCS_CODE": "C001",
+            "CLAIM_FROM_MONTH": "2024-01",
+            "TOTAL_UNIQUE_BENEFICIARIES": 1,
+            "TOTAL_CLAIMS": 10,
+            "TOTAL_PAID": 100.0,
+        }
+        for provider in ("P1", "P2")
+    ]
+    eda = {
+        "row_count": 2,
+        "total_paid": 200.0,
+        "total_claims": 20,
+        "billing_npis": 2,
+        "hcpcs_codes": 1,
+    }
+
+    con = connect()
+    try:
+        kpis = s32_executive_summary(con, _write_csv(tmp_path, rows), eda, None)
+    finally:
+        con.close()
+
+    assert kpis["Avg Cost/Claim"] == "$10.00"
+    assert kpis["Median Cost/Claim"] == "$10.00"
+
+
+def test_s37_cost_outliers_aggregate_to_provider_hcpcs_grain(tmp_path, monkeypatch):
+    from fraud import s37_cost_outliers_by_procedure
+
+    output_dir = _redirect_outputs(tmp_path, monkeypatch)
+
+    def row(provider: str, code: str, month: str, paid: float) -> dict:
+        return {
+            "BILLING_PROVIDER_NPI_NUM": provider,
+            "SERVICING_PROVIDER_NPI_NUM": provider,
+            "HCPCS_CODE": code,
+            "CLAIM_FROM_MONTH": month,
+            "TOTAL_UNIQUE_BENEFICIARIES": 1,
+            "TOTAL_CLAIMS": 1,
+            "TOTAL_PAID": paid,
+        }
+
+    rows = []
+    for index in range(30):
+        peer = f"PEER_{index:02d}"
+        for code in ("C001", "C002", "C003", "C004"):
+            rows.append(row(peer, code, "2024-01", 100.0))
+        rows.append(row(peer, "C005", "2024-01", 0.0))
+
+    for month in ("2024-01", "2024-02", "2024-03"):
+        rows.append(row("ONE_CODE", "C001", month, 1000.0))
+        for code in ("C002", "C003", "C004"):
+            rows.append(row("THREE_CODES", code, month, 1000.0))
+        rows.append(row("ZERO_MED", "C005", month, 1000.0))
+
+    con = connect()
+    try:
+        provider_agg = s37_cost_outliers_by_procedure(con, _write_csv(tmp_path, rows))
+    finally:
+        con.close()
+
+    providers = provider_agg.set_index("BILLING_PROVIDER_NPI_NUM")
+    assert providers.loc["ONE_CODE", "flagged_codes"] == 1
+    assert providers.loc["THREE_CODES", "flagged_codes"] == 3
+    assert "ZERO_MED" not in providers.index
+    assert (provider_agg["flagged_codes"] <= 3).all()
+
+    records = pd.read_csv(output_dir / "fraud" / "37_cost_outlier_records.csv")
+    one_code_records = records[records["BILLING_PROVIDER_NPI_NUM"] == "ONE_CODE"]
+    assert len(one_code_records) == 1
+    assert records["excess_ratio"].notna().all()
+    assert np.isfinite(records["excess_ratio"]).all()
