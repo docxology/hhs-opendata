@@ -9,3 +9,7 @@ tables, exploratory statistics, and figures.
 - [Read the canonical manuscript](docs/manuscript/README.md)
 - [Run the full analysis](docs/medicaid_analysis.md) when the raw CSV is available
 - [Citation](CITATION.cff) · [License](LICENSE)
+
+## Repository standard
+
+- Run the test suite as described in [docs/verification.md](docs/verification.md).
