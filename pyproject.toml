@@ -1,0 +1,6 @@
+[project]
+name = "hhs-opendata"
+version = "0.1.0"
+description = "This repository analyzes the public HHS Medicaid Provider Spending data. The pipeline reads the raw CSV with DuckDB and publishes aggregate tables, exploratory statistics, and figures."
+requires-python = ">=3.11"
+dependencies = []
