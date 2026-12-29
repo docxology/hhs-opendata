@@ -1,6 +1,6 @@
 [project]
 name = "medicaid-analysis"
-version = "0.1.0"
+version = "2026.12.29"
 description = "Medicaid Provider Spending analysis — HHS Open Data"
 readme = "README.md"
 requires-python = ">=3.12"
