@@ -2,6 +2,7 @@
 
 import pytest
 import subprocess
+from pathlib import Path
 import sys
 
 
@@ -11,7 +12,7 @@ class TestOrchestrator:
     def test_help_flag(self):
         result = subprocess.run(
             [sys.executable, "main.py", "--help"],
-            capture_output=True, text=True, cwd="."
+            capture_output=True, text=True, cwd=Path(__file__).resolve().parents[1]
         )
         assert result.returncode == 0
         assert "--sections" in result.stdout

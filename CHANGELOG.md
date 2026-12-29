@@ -2,9 +2,17 @@
 
 All notable changes to `hhs-opendata` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+[Calendar Versioning](https://calver.org/).
 
 ## [Unreleased]
+
+## [2026.12.29] (planned)
+
+### Changed
+
+- Use calendar versions for development. Keep earlier release identifiers unchanged.
+- Align the CodeMeta license field with `LICENSE` and `CITATION.cff` (MIT).
+- Run the CLI help regression from its module directory so the root and analysis test commands both work.
 
 ## [0.1.0] - 2026-12-26
 
