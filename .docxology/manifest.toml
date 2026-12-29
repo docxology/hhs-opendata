@@ -3,6 +3,5 @@ repo_id = "hhs-opendata"
 repo_name = "hhs-opendata"
 owner = ""
 orcid = ""
-hum_lab_project = ""
 tags = []
 license_note = ""
