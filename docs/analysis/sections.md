@@ -206,6 +206,7 @@ and [derived metrics](data_dictionary.md#derived-metrics) describe shared fields
 - **Module**: [`temporal/yoy.py`](../../medicaid_analysis/temporal/yoy.py)
 - **Description**: Annual spending/claims overlays and YoY growth rates
 - **Outputs**: `22_yoy_monthly.csv`, `22_yoy_totals.csv`, `22_yoy_comparison.png`
+- **Archived figures**: The growth labels in the archived PNGs can appear one bar to the right. Use the `year` and `paid_yoy_change` columns of the matching `22_yoy_totals.csv` for historical values. [New S22 plots](../api/index.md#run-a-new-analysis) center each label on its bar.
 - **Returns**: pandas `yoy_totals` DataFrame, an optional input to S32. The year-over-year panel uses `year` to label bars and non-null `paid_yoy_change` values for their heights.
 
 ### S25 — Spending Velocity

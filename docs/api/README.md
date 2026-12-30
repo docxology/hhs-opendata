@@ -1,5 +1,9 @@
 # Local archive replay interface
 
+The [API index](index.md) maps replay, sampling and analysis commands to
+their sources. These guides are maintained by hand alongside the CLI and
+[section reference](../analysis/modules.md).
+
 The [archive replay script](../replay_archive.py) is a local command for
 reproducing publication evidence from checked-in aggregate artifacts. Use the
 [reproduction guide](../reproduce.md) for checkout and manuscript build setup.

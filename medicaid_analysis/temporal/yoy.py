@@ -7,6 +7,29 @@ import matplotlib.ticker as mticker
 from utils import log, banner, query, savefig, usd, num_fmt, OUTPUT_DIR
 
 
+def _plot_paid_growth(ax, yearly_totals: pd.DataFrame) -> None:
+    """Label each non-missing change at the center of its own year bar."""
+    changes = yearly_totals.dropna(subset=["paid_yoy_change"])
+    ax.axhline(0, color="black", linewidth=0.5)
+    ax.set_title("YoY Spending Growth %", fontsize=13, fontweight="bold")
+    ax.set_xlabel("Year")
+    ax.set_ylabel("% Change")
+    if changes.empty:
+        return
+
+    values = changes["paid_yoy_change"]
+    colors = ["#34a853" if value >= 0 else "#ea4335" for value in values]
+    bars = ax.bar(
+        changes["year"].astype(int).astype(str), values, color=colors, edgecolor="white"
+    )
+    for bar in bars:
+        value = bar.get_height()
+        ax.text(
+            bar.get_x() + bar.get_width() / 2, value, f"{value:+.1f}%",
+            ha="center", va="bottom" if value >= 0 else "top", fontsize=9, fontweight="bold",
+        )
+
+
 def s22_yoy_comparison(con, csv: str):
     """Year-over-year comparison of spending, claims, and providers."""
     banner(22, "Year-over-Year Cohort Comparison")
@@ -43,16 +66,7 @@ def s22_yoy_comparison(con, csv: str):
     ax.set_title("Monthly Spending by Year", fontsize=13, fontweight="bold"); ax.set_xlabel("Month"); ax.set_ylabel("Total Paid (USD)"); usd(ax)
     ax.set_xticks(range(1, 13)); ax.set_xticklabels(["J","F","M","A","M","J","J","A","S","O","N","D"]); ax.legend(fontsize=8, ncol=2)
 
-    ax = axes[0, 1]
-    yt = yearly_totals.dropna(subset=["paid_yoy_change"])
-    colors_bar = ["#34a853" if v >= 0 else "#ea4335" for v in yt["paid_yoy_change"]]
-    ax.bar(yt["year"].astype(int).astype(str), yt["paid_yoy_change"], color=colors_bar, edgecolor="white")
-    ax.axhline(0, color="black", linewidth=0.5)
-    ax.set_title("YoY Spending Growth %", fontsize=13, fontweight="bold"); ax.set_xlabel("Year"); ax.set_ylabel("% Change")
-    for i, row in yt.iterrows():
-        ax.text(i - yearly_totals.index[0], row["paid_yoy_change"],
-                f"{row['paid_yoy_change']:+.1f}%", ha="center",
-                va="bottom" if row["paid_yoy_change"] >= 0 else "top", fontsize=9, fontweight="bold")
+    _plot_paid_growth(axes[0, 1], yearly_totals)
 
     ax = axes[1, 0]
     pivot_yr = yearly_monthly.pivot_table(index="month_num", columns="year", values="total_paid")

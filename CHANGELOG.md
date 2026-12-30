@@ -6,6 +6,13 @@ All notable changes to `hhs-opendata` are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Center each S22 spending growth label on its year’s bar after filtering
+  missing changes (#41). The annual totals and archived figures are unchanged.
+- Document the replay and raw-data interfaces and record the completed
+  workflow fixes (#39, #40).
+
 ## [2026.12.29] (planned)
 
 ### Changed
