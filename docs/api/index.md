@@ -10,11 +10,13 @@ Python, Git and the pinned snapshot in local history. From the repository
 root, check for the snapshot before starting replay.
 
 ```sh
-git cat-file -e '317c24bbdd823a89a85853982919b3735bcaaefd^{commit}' &&
+git cat-file -e '19ced1e2c5c41ffaf489622d4f85f988ae9aecd9^{commit}' &&
   python3 docs/replay_archive.py
 ```
 
-If the check fails, use a checkout that contains the pinned revision.
+If the check fails, use a full checkout of the default branch. The
+[reproduction guide](../reproduce.md) explains why replay reads the
+original aggregate commit instead of the later historical snapshot.
 The script checks three blob digests and reconciles annual and overall totals before
 writing `output/data/archive-evidence.json`, `output/figures/archived-yearly-spending.png`
 and `output/figures/figure_registry.json`. Check the exit status before using

@@ -11,7 +11,8 @@ The separate [analysis workflow](../medicaid_analysis.md) documents the
 full pipeline and its raw input requirements.
 
 Run `python3 docs/replay_archive.py` from a repository checkout containing
-the pinned snapshot. The script requires Git and Python's standard library.
+the pinned commit `19ced1e2c5c41ffaf489622d4f85f988ae9aecd9` from default
+branch history. The script requires Git and Python's standard library.
 It derives its paths from its own location and accepts no argument options.
 
 ## Input contract

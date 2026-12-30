@@ -10,7 +10,8 @@ import subprocess
 
 
 ROOT = Path(__file__).resolve().parent.parent
-SNAPSHOT = "317c24bbdd823a89a85853982919b3735bcaaefd"
+# This ancestor introduced all three retained blobs. See reproduce.md for provenance.
+SNAPSHOT = "19ced1e2c5c41ffaf489622d4f85f988ae9aecd9"
 SOURCES = {
     "yearly": (
         "medicaid_analysis/output/100pct/02_yearly_summary.csv",

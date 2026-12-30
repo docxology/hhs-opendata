@@ -1,5 +1,6 @@
 """Repository-standard sanity tests for hhs-opendata."""
 
+import json
 import os
 import re
 import shutil
@@ -65,3 +66,37 @@ def test_replay_stops_when_snapshot_is_missing(tmp_path: Path) -> None:
     assert result.returncode != 0
     assert pin.group(1) in result.stderr
     assert not (tmp_path / "output").exists()
+
+
+def test_replay_pin_matches_the_runbooks() -> None:
+    script = (ROOT / "docs/replay_archive.py").read_text(encoding="utf-8")
+    pin, = re.findall(r'^SNAPSHOT = "([0-9a-f]{40})"$', script, re.MULTILINE)
+    assert pin == "19ced1e2c5c41ffaf489622d4f85f988ae9aecd9"
+    for path in ("docs/reproduce.md", "docs/api/index.md", "docs/api/README.md"):
+        assert pin in (ROOT / path).read_text(encoding="utf-8"), path
+
+
+def test_replay_from_default_branch_history(tmp_path: Path) -> None:
+    """A locally retained object alone does not establish reachability."""
+    pin = "19ced1e2c5c41ffaf489622d4f85f988ae9aecd9"
+    env = {"PATH": os.environ["PATH"], "GIT_CONFIG_GLOBAL": os.devnull, "GIT_NO_LAZY_FETCH": "1"}
+
+    def git(*args: str) -> str:
+        return subprocess.check_output(["git", *args], cwd=ROOT, env=env, text=True).strip()
+
+    if git("rev-parse", "--is-shallow-repository") == "true":
+        import pytest
+
+        pytest.skip("The archive replay job requires full history")
+    git("merge-base", "--is-ancestor", pin, "HEAD")
+
+    # Keep generated evidence outside the checkout and use its Git history read-only.
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    script = docs / "replay_archive.py"
+    shutil.copyfile(ROOT / "docs/replay_archive.py", script)
+    env["GIT_DIR"] = git("rev-parse", "--absolute-git-dir")
+    subprocess.run([sys.executable, str(script)], cwd=tmp_path, env=env, check=True)
+    evidence = json.loads((tmp_path / "output/data/archive-evidence.json").read_text(encoding="utf-8"))
+    assert evidence["source_revision"] == pin
+    assert set(evidence["inputs"]) == {"yearly", "eda", "plot"}

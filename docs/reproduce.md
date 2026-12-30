@@ -3,9 +3,16 @@
 This replay reads the archived exploratory summary, yearly table,
 and annual spending figure. It verifies their Git blobs and SHA-256
 digests, compares the annual totals with the archived overall record,
-and stages a small output evidence file. The retained snapshot is
-`317c24bbdd823a89a85853982919b3735bcaaefd`. If a shallow checkout
-omits it, fetch that public commit first.
+and stages a small output evidence file. Replay reads
+`19ced1e2c5c41ffaf489622d4f85f988ae9aecd9`, the commit that introduced
+all three artifacts on the history leading to `main`. Use a full clone if
+your shallow checkout omits that commit.
+
+The historical snapshot `317c24bbdd823a89a85853982919b3735bcaaefd`
+remains the reference for the published analysis. It sits outside the
+ancestry of `main`, so a fresh clone can lack that commit. All three
+files have identical Git blob IDs and SHA-256 digests in both revisions.
+The evidence file records the revision actually read in `source_revision`.
 
 For the full analytical workflow and raw input requirements, see the
 [analysis guide](medicaid_analysis.md). The publication replay uses
