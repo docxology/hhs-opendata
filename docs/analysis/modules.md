@@ -75,7 +75,7 @@ section prerequisites and partial runs.
 | [`patterns.py`](../../medicaid_analysis/temporal/patterns.py) | `s11_temporal_patterns` | S11 | Monthly/quarterly seasonality indices |
 | [`intensity.py`](../../medicaid_analysis/temporal/intensity.py) | `s19_beneficiary_intensity` | S19 | Claims-per-beneficiary utilization |
 | [`rolling.py`](../../medicaid_analysis/temporal/rolling.py) | `s21_rolling_cumulative` | S21 | 3/6/12-month rolling averages & cumulative |
-| [`yoy.py`](../../medicaid_analysis/temporal/yoy.py) | `s22_yoy_comparison` | S22 | Year-over-year spending/claims comparison |
+| [`yoy.py`](../../medicaid_analysis/temporal/yoy.py) | `s22_yoy_comparison` | S22 | Year-over-year spending and claims. Growth labels follow the plotted bars. See the [archived figure caveat](sections.md#s22--year-over-year-comparison). |
 | [`velocity.py`](../../medicaid_analysis/temporal/velocity.py) | `s25_spending_velocity` | S25 | Monthly velocity & acceleration curves |
 
 ---

@@ -1,5 +1,9 @@
 # Local archive replay interface
 
+The [API index](index.md) maps replay, sampling and analysis commands to
+their sources. These guides are maintained by hand alongside the CLI and
+[section reference](../analysis/modules.md).
+
 The [archive replay script](../replay_archive.py) is a local command for
 reproducing publication evidence from checked-in aggregate artifacts. Use the
 [reproduction guide](../reproduce.md) for checkout and manuscript build setup.
@@ -7,7 +11,8 @@ The separate [analysis workflow](../medicaid_analysis.md) documents the
 full pipeline and its raw input requirements.
 
 Run `python3 docs/replay_archive.py` from a repository checkout containing
-the pinned snapshot. The script requires Git and Python's standard library.
+the pinned commit `19ced1e2c5c41ffaf489622d4f85f988ae9aecd9` from default
+branch history. The script requires Git and Python's standard library.
 It derives its paths from its own location and accepts no argument options.
 
 ## Input contract

@@ -195,6 +195,20 @@ def test_s17_normality_failure_is_null_and_warns(tmp_path, monkeypatch, caplog):
     assert saved["p_normal"].isna().all()
 
 
+def test_main_reports_a_failed_section_for_an_existing_incompatible_csv(tmp_path, monkeypatch):
+    csv = tmp_path / "incompatible.csv"
+    csv.write_text("unrelated_column\n1\n2\n", encoding="utf-8")
+    monkeypatch.setenv("MEDICAID_OUTPUT_DIR", str(tmp_path / "output"))
+    monkeypatch.setenv("MEDICAID_PLOTS_DIR", str(tmp_path / "plots"))
+    result = subprocess.run(
+        [sys.executable, "main.py", "--sections", "1", "--csv", str(csv)],
+        cwd=ANALYSIS_DIR, capture_output=True, text=True,
+    )
+    assert result.returncode == 1
+    assert "Section 1 FAILED" in result.stderr
+    assert "PIPELINE INCOMPLETE" in result.stderr
+
+
 @pytest.mark.parametrize("scales", [["7"], ["7", "8"]])
 def test_run_multi_scale_reports_unknown_scales_without_traceback(scales):
     result = subprocess.run(
@@ -207,6 +221,40 @@ def test_run_multi_scale_reports_unknown_scales_without_traceback(scales):
     for scale in scales:
         assert f"Unknown scale: {scale}%" in combined
     assert "✗ FAILED" in combined
+
+
+def test_s22_growth_labels_match_their_year_bars():
+    from matplotlib.figure import Figure
+    from temporal.yoy import _plot_paid_growth
+
+    # The first year has no baseline. An interior gap also leaves nonconsecutive indices.
+    totals = pd.DataFrame({
+        "year": [2019, 2020, 2021, 2022, 2023],
+        "paid_yoy_change": [np.nan, 25.0, -20.0, np.nan, 0.0],
+    })
+    ax = Figure().subplots()
+    _plot_paid_growth(ax, totals)
+
+    assert [tick.get_text() for tick in ax.get_xticklabels()] == ["2020", "2021", "2023"]
+    assert [label.get_text() for label in ax.texts] == ["+25.0%", "-20.0%", "+0.0%"]
+    assert len(ax.patches) == 3
+    for bar, label in zip(ax.patches, ax.texts, strict=True):
+        center = bar.get_x() + bar.get_width() / 2
+        assert label.get_position() == pytest.approx((center, bar.get_height()))
+        assert label.get_ha() == "center"
+        assert label.get_va() == ("top" if bar.get_height() < 0 else "bottom")
+
+
+def test_s22_single_year_has_no_growth_bars_or_labels():
+    from matplotlib.figure import Figure
+    from temporal.yoy import _plot_paid_growth
+
+    totals = pd.DataFrame({"year": [2019], "paid_yoy_change": [np.nan]})
+    ax = Figure().subplots()
+    _plot_paid_growth(ax, totals)
+
+    assert not ax.patches
+    assert not ax.texts
 
 
 def test_s24_tenure_months_are_inclusive_calendar_months(tmp_path, monkeypatch):
