@@ -45,7 +45,8 @@ def _sample_filename(pct: float) -> str:
     """Name a sample without rounding its sampling percentage."""
     if pct == 1.0:
         return "sample.csv"
-    label = str(int(pct)) if pct.is_integer() else str(pct).replace(".", "_")
+    integer_rate = int(pct)
+    label = str(integer_rate) if pct == integer_rate else str(pct).replace(".", "_")
     return f"sample_{label}pct.csv"
 
 

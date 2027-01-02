@@ -22,6 +22,17 @@ def test_sampler_filename_preserves_the_percentage(percentage, name):
     assert _sample_filename(percentage) == name
 
 
+@pytest.mark.parametrize(
+    ("percentage", "error_type"),
+    [(float("nan"), ValueError), (float("inf"), OverflowError)],
+)
+def test_sampler_filename_rejects_nonfinite_percentages(percentage, error_type):
+    from create_sample import _sample_filename
+
+    with pytest.raises(error_type):
+        _sample_filename(percentage)
+
+
 class TestOrchestrator:
     """Test main.py CLI behavior."""
 
