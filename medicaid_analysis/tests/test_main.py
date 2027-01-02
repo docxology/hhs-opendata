@@ -19,6 +19,25 @@ class TestOrchestrator:
         assert "--skip-fraud" in result.stdout
         assert "--sample" in result.stdout
 
+    def test_sampler_missing_source_exits_unsuccessfully(self, tmp_path):
+        source = Path(__file__).resolve().parents[1] / "create_sample.py"
+        script = tmp_path / "medicaid_analysis" / source.name
+        script.parent.mkdir()
+        script.write_bytes(source.read_bytes())
+
+        result = subprocess.run(
+            [sys.executable, str(script), "--pct", "1"],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        assert result.returncode == 1
+        assert "Full dataset not found" in result.stderr
+        assert "medicaid-provider-spending.csv" in result.stderr
+        assert not (tmp_path / "data").exists()
+
     def test_parse_args_defaults(self):
         from main import parse_args
         import sys
