@@ -26,7 +26,7 @@ log = logging.getLogger("sampler")
 
 def create_sample(con, full_csv: Path, pct: float, output_path: Path):
     """Create a Bernoulli sample at the given percentage."""
-    log.info("Creating %.1f%% sample → %s", pct, output_path.name)
+    log.info("Creating %s%% sample → %s", pct, output_path.name)
     t0 = time.time()
     con.execute(f"""
         COPY (
@@ -39,6 +39,14 @@ def create_sample(con, full_csv: Path, pct: float, output_path: Path):
     size_mb = output_path.stat().st_size / (1024 * 1024)
     log.info("  ✓ %s rows, %.0f MB, %.1fs", f"{count:,}", size_mb, elapsed)
     return count
+
+
+def _sample_filename(pct: float) -> str:
+    """Name a sample without rounding its sampling percentage."""
+    if pct == 1.0:
+        return "sample.csv"
+    label = str(int(pct)) if pct.is_integer() else str(pct).replace(".", "_")
+    return f"sample_{label}pct.csv"
 
 
 def main() -> int:
@@ -55,12 +63,7 @@ def main() -> int:
     con = duckdb.connect()
 
     for pct in args.pct:
-        if pct == 1.0:
-            output = DATA_DIR / "sample.csv"
-        else:
-            label = f"{pct:.1f}".replace(".", "_") if pct != int(pct) else str(int(pct))
-            output = DATA_DIR / f"sample_{label}pct.csv"
-        create_sample(con, FULL_CSV, pct, output)
+        create_sample(con, FULL_CSV, pct, DATA_DIR / _sample_filename(pct))
 
     con.close()
     log.info("Done.")

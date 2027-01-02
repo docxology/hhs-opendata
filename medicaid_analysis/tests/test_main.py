@@ -6,6 +6,22 @@ from pathlib import Path
 import sys
 
 
+@pytest.mark.parametrize(
+    ("percentage", "name"),
+    [
+        (1.0, "sample.csv"),
+        (10.0, "sample_10pct.csv"),
+        (0.1, "sample_0_1pct.csv"),
+        (0.13, "sample_0_13pct.csv"),
+        (0.14, "sample_0_14pct.csv"),
+    ],
+)
+def test_sampler_filename_preserves_the_percentage(percentage, name):
+    from create_sample import _sample_filename
+
+    assert _sample_filename(percentage) == name
+
+
 class TestOrchestrator:
     """Test main.py CLI behavior."""
 
