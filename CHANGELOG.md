@@ -9,6 +9,7 @@ All notable changes to `hhs-opendata` are documented here. The format follows
 ### Fixed
 
 - Reject stale manuscript renders when the configuration or bibliography changes.
+- Report malformed render manifests and missing source or output digest maps.
 
 - Read the three archived artifacts from their original commit on the
   default branch history so fresh clones can replay them (#39).
