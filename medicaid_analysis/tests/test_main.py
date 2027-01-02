@@ -6,6 +6,33 @@ from pathlib import Path
 import sys
 
 
+@pytest.mark.parametrize(
+    ("percentage", "name"),
+    [
+        (1.0, "sample.csv"),
+        (10.0, "sample_10pct.csv"),
+        (0.1, "sample_0_1pct.csv"),
+        (0.13, "sample_0_13pct.csv"),
+        (0.14, "sample_0_14pct.csv"),
+    ],
+)
+def test_sampler_filename_preserves_the_percentage(percentage, name):
+    from create_sample import _sample_filename
+
+    assert _sample_filename(percentage) == name
+
+
+@pytest.mark.parametrize(
+    ("percentage", "error_type"),
+    [(float("nan"), ValueError), (float("inf"), OverflowError)],
+)
+def test_sampler_filename_rejects_nonfinite_percentages(percentage, error_type):
+    from create_sample import _sample_filename
+
+    with pytest.raises(error_type):
+        _sample_filename(percentage)
+
+
 class TestOrchestrator:
     """Test main.py CLI behavior."""
 
