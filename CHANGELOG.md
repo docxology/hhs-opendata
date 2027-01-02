@@ -8,6 +8,8 @@ All notable changes to `hhs-opendata` are documented here. The format follows
 
 ### Fixed
 
+- Reject stale manuscript renders when the configuration or bibliography changes.
+
 - Read the three archived artifacts from their original commit on the
   default branch history so fresh clones can replay them (#39).
 - Center each S22 spending growth label on its year’s bar after filtering

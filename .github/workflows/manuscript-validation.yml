@@ -23,5 +23,5 @@ jobs:
         run: |
           python scripts/render_manuscript.py --root . --output-dir "$RUNNER_TEMP/manuscript-render" --formats md
           python scripts/render_manuscript.py --root . --output-dir "$RUNNER_TEMP/manuscript-render" --check
-      - name: Verify unsupported manuscript formats fail before writing
+      - name: Run manuscript CLI regressions
         run: python -m unittest discover -s tests -p test_manuscript_cli.py -v
