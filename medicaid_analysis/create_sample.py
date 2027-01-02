@@ -41,7 +41,7 @@ def create_sample(con, full_csv: Path, pct: float, output_path: Path):
     return count
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description="Create data samples at specified percentages")
     parser.add_argument("--pct", nargs="+", type=float, default=[1.0],
                         help="Sample percentages to create (default: 1)")
@@ -49,7 +49,7 @@ def main():
 
     if not FULL_CSV.exists():
         log.error("Full dataset not found: %s", FULL_CSV)
-        return
+        return 1
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect()
@@ -64,7 +64,8 @@ def main():
 
     con.close()
     log.info("Done.")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
